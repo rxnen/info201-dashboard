@@ -1,0 +1,294 @@
+---
+title: "Final Project Data Analysis & Dashboard"
+author: "Aidan Tecomahua & Ronen Jain"
+format:
+  dashboard:
+    logo: "https://ischool.uw.edu/sites/default/files/inline-images/logo-black.jpg"
+    theme: simplex
+    embed-resources: true
+---
+
+# Topic Introduction
+
+## Row 1
+
+::: {.card title="1.1 Topical Overview"}
+
+Sleep is an important part of maintaining both physical health and cognitive performance. Adults are generally recommended to get at least seven hours of sleep each night. According to the Centers for Disease Control and Prevention ([CDC](https://www.cdc.gov/sleep/about/)), getting enough sleep supports overall health and emotional well-being. Sleep could also play an important role in education, which we aim to answer through our analysis. A 2023 study published in the Proceedings of the National Academy of Sciences ([PNAS](https://www.pnas.org/doi/10.1073/pnas.2209123120)) found that college students who averaged more sleep early in the academic term tended to earn higher GPAs at the end of the term. These findings raise a question about whether sleep patterns might also be related to college graduation rates.
+
+We use two publicly available datasets: the [CDC PLACES](https://data.cdc.gov/d/swc5-untb) Sleep Dataset and the [College ScoreCard](https://collegescorecard.ed.gov/data/).
+
+Our project explores the possible relationship between short sleep duration and college graduation rates across the United States. We are investigating three main questions:
+
+1. **Do states with higher percentages of adults experiencing short sleep tend to have lower college graduation rates?**
+2. **Which states have the highest and lowest percentages of short sleep and how do their college graduation rates compare?**
+3. **How do short sleep and college graduation rate patterns differ between U.S. regions?**
+
+To investigate these questions, we combined two publicly available datasets. Our first dataset comes from the CDC PLACES: Local Data for Better Health, which provides information about the percentage of adults sleeping fewer than seven hours per night. Our second dataset comes from the U.S. Department of Education's College Scorecard, which provides information about colleges and universities, including their graduation rates. By combining these datasets, we compared short sleep percentages with average college graduation rates across states.
+
+This analysis is important because sleep is individual health pattern, while grades are examined through factors such as a school's resources, finances, and academic opportunities. Exploring these two datasets together could help identify whether sleep patterns are associated with differences in educational outcomes across the country. But, our analysis only identifies possible relationships and cannot determine that getting less sleep directly causes lower college graduation rates. In other words, correlation is not causation.
+
+There are also ethical considerations and limitations when interpreting our results. Both datasets contain aggregated information, meaning they do not allow us to connect an individual's sleep habits to their personal educational outcomes. Factors such as household income, access to healthcare, employment, and educational opportunities could influence both sleep and graduation rates. Also, the sleep dataset relies on self-reported survey information, which may not accurately represent actual sleep habits. Our analysis should be interpreted as an anaylsis of state-level patterns rather than true evidence that individual sleep habits determine academic success.
+![College student studying at night](https://www.davisapartmentsforrent.com/wp-content/uploads/2019/07/davis-apartments-for-rent-reduce-stress-at-school-2.jpg)
+:::
+
+## Row 2
+
+::: {.card title="1.2 Data Context"}
+## Dataset 1: Sleep data
+
+**Data Source:** [PLACES: Local Data for Better Health, County Data](https://data.cdc.gov/d/swc5-untb)
+
+**Published By:** This data is published by the Center for Disease Control and Prevention (CDC). The CDC is the national public health agency of the United States.
+
+**Data Meaning:** This file contains sleep measurements by state. Rather than reporting the exact hours or minutes that each person sleeps, the CDC reports sleep metrics as the percentage of adults in each county that sleep less than 7 hours per night (the recommended amount). This data was recorded through randomized phone calls of U.S. adults that focus on the health habits of average Americans. This dataset was made based on 445,000 telephone interviews taken in 2022 across the U.S. that were used to model short sleep rates for 3,144 counties. This includeds both crude values and age-adjusted values, as well as a national total, giving us a dataset with 6,290 rows. As these surveys are completely randomized, this dataset is very good at providing data for what we can consider the "average" American. No single geographical area, age, socioeconomic status, or other demographic is targetted. However, the data is also extremely generalized to avoid deanonymization. Therefore, the most specific data on sleep is the percentage of adults that get less than 7 hours of sleep a night, but no breakdown on the exact hours or age ranges.
+
+## Dataset 2: College graduation rate data
+
+**Data Source:** [College Scorecard "Most Recent Institution-Level Data"](https://collegescorecard.ed.gov/data/)
+
+**Published By:** This data is published by U.S. Department of Education, which collects college data directly from schools through required federal reporting.
+
+**Data Meaning:** This dataset contains information about U.S. colleges and universities, including columns about cost, admissions, student body, and outcomes. We are focusing on the graduation rate, which is the share of first-time, full-time students at four-year colleges who finish their degree within 150% of the expected time (six years). All of this data is reported directly from each school's administration to the federal government due to mandatory reporting laws. Then, this data is given to College ScoreCard to release. Across the entire dataset, there are 6,272 rows, meaning there is data on 6,272 colleges across the U.S., including all 50 states, Washington D.C., and U.S. territories. This dataset was released in 2026, but data has been recorded in it since 2018 as the data includes 6-year graduation rates. As this data was collected directly from school administrations and is mandatory, the data is very reliable, and the graduation rates are likely very accurate for large schools. However, there are some colleges with a graduation rate of exactly 0 and others with a rate of exactly 1, which might mean that very few students were counted. The source is still reliable, but averages for states with few colleges are going to be less stable.
+:::
+
+# Visualization #1
+
+```{r}
+#| include: false
+library(dplyr)
+library(ggplot2)
+library(plotly)
+library(maps)
+
+sleep_grad_df <- read.csv("./final-data.csv")
+```
+
+## Row {height="25%"}
+
+::: {.card title="Primary Question"}
+**Do states with higher percentages of adults experiencing short sleep tend to have lower college graduation rates?**
+
+This scatterplot maps out the distributions of U.S. states across their short sleep and college graduation percentages. Scatterplots help us identify trends, and if there is a noticable line across the graph, it will tell us if there is a correlation between short sleep and graduation rates.
+
+**Finding:** There is a noticeable negative correlation between the percentage of adults who sleep less than 7 hours per night and the state's overall college graduation rate, so the answer to our main question is yes.
+:::
+
+## Row {height="75%"}
+
+### Column {width="40%"}
+
+#### Row {height="70%"}
+
+```{r}
+#| label: vis1-code
+#| title: Code
+#| echo: true
+#| eval: false
+visual1 <- ggplot(data = sleep_grad_df, aes(x = short_sleep_pct, y = grad_pct)) +
+  geom_point(aes(text = statedesc)) +
+  geom_smooth(method = "lm") +
+  labs(
+    title = "Short sleep percentage vs. higher education graduation rate by state",
+    x = "Percentage of adults getting less than 7 hours of sleep per night",
+    y = "Average graduation rate across schools"
+  )
+
+ggplotly(visual1, tooltip = "text")
+```
+
+#### Row {height="30%"}
+
+::: {.card title="Coding Notes"}
+- `tooltip = "text"` for hover labels: This was from lecture slides.
+- `geom_smooth(method = "lm")` for the trend line: We Googled how to create a line of best fit with ggplot.
+:::
+
+### Column {width="60%"}
+
+```{r}
+#| title: Visualization
+#| echo: false
+#| ref.label: vis1-code
+```
+
+# Visualization #2
+
+## Row {height="25%"}
+
+::: {.card title="Primary Question"}
+**Which states have the highest and lowest percentages of short sleep and how do their college graduation rates compare?**
+
+The chart isolates the 5 states with the least short sleep and the 5 with the most, ordered from least to most. The bar height is each state's average graduation rate and the label on each bar is its short sleep rate. The gap between the states with the highest short sleep and lowest short sleep rates will show us how much short sleep truly seems to affect graduation rates, as it could be a very noticable difference or it could be a very small effect.
+
+**Finding:** The states with the lowest short sleep have graduation rates in the 50% to lower 60% range, while the states with the highest short sleep tend to be in the mid-40% range, with one in the lower 50% range. This shows that on average, there is around a 10% difference in graduation rates between states that have the lowest and highest short sleep rates.
+:::
+
+## Row {height="75%"}
+
+### Column {width="40%"}
+
+#### Row {height="70%"}
+
+```{r}
+#| label: vis2-code
+#| title: Code
+#| echo: true
+#| eval: false
+
+# First we pull out the 5 states with the lowest and 5 with the highest short sleep percent
+lowest_sleep <-
+  sleep_grad_df |>
+  arrange(short_sleep_pct) |>
+  head(5) |>
+  mutate(sleep_group = "Low short sleep rates")
+
+highest_sleep <-
+  sleep_grad_df |>
+  arrange(desc(short_sleep_pct)) |>
+  head(5) |>
+  mutate(sleep_group = "High short sleep rates")
+
+# Now we can combine the top five in each category into one dataframe
+extreme_states <-
+  bind_rows(lowest_sleep, highest_sleep) |>
+  select(stateabbr, short_sleep_pct, grad_pct, num_colleges, sleep_group)
+
+# Now we map this out as a bar graph
+ggplot(extreme_states, aes(x = reorder(stateabbr, short_sleep_pct), y = grad_pct, fill = sleep_group)) +
+  geom_col() +
+  geom_text(aes(label = paste0(round(short_sleep_pct, 1), "%"))) +
+  labs(title = "Graduation Rates in the 5 Lowest and 5 Highest Short-Sleep States",
+       subtitle = "Based on percentage of adults sleeping under 7 hours per night",
+       x = "State (least to most short sleep)",
+       y = "Average graduation rate (%)"
+  )
+```
+
+#### Row {height="30%"}
+
+::: {.card title="Coding Notes"}
+- `bind_rows()` to stack the lowest and highest short sleep states on top of each other: We Googled how to stack two dataframes. 
+- `reorder()` to sort the bars: We Googled how to order a dataframe by a certain column when mapping.
+- `geom_text()` for bar labels: We Googled how we can add text on top of each bar for bar graphs.
+:::
+
+### Column {width="60%"}
+
+```{r}
+#| title: Visualization
+#| echo: false
+#| ref.label: vis2-code
+```
+
+# Visualization #3
+
+## Row {height="25%"}
+
+::: {.card title="Primary Question"}
+**How do short sleep and college graduation rate patterns differ between U.S. regions?**
+
+We created a standardized statistic that combines the value of short sleep and graduation rate percentages for each region. This stat allows both rates to count equally in the calculation even though they are very different numbers. We used standard deviation to accomplish this. Then, we mapped this out on the US map so that the difference in overall score is different between regions, showing which of them overall have better scores than others. Visualizing this data on a U.S. map helps make it clear that there can be drastic differences regions as a whole rather than individual states. So far, our scatterplot and bar chart have only shown how individual states compare.
+
+**Finding:** As shown in the map, the South is clearly the region with the highest short sleep and lowest graduation rates. The Northeast stands out as the best, with the West and Midwest in the middle. 
+:::
+
+## Row {height="75%"}
+
+### Column {width="40%"}
+
+#### Row {height="70%"}
+
+```{r}
+#| label: vis3-code
+#| title: Code
+#| echo: true
+#| eval: false
+
+state_shape <- map_data("state")
+
+get_region <- function(state) {
+  case_when(
+    state %in% c("CT","ME","MA","NH","RI","VT","NJ","NY","PA") ~ "Northeast",
+    state %in% c("IL","IN","MI","OH","WI","IA","KS","MN","MO","NE","ND","SD") ~ "Midwest",
+    state %in% c("DE","DC","FL","GA","MD","NC","SC","VA","WV","AL","KY","MS","TN","AR","LA","OK","TX") ~ "South",
+    TRUE ~ "West"
+  )
+}
+
+sleep_grad_df <-
+  sleep_grad_df |>
+  mutate(us_region = get_region(stateabbr),
+         state_lowercase = tolower(statedesc),
+         sleep_z = (short_sleep_pct - mean(short_sleep_pct)) / sd(short_sleep_pct),
+         grad_z  = (grad_pct - mean(grad_pct)) / sd(grad_pct),
+         combined_score = grad_z - sleep_z
+  )
+
+region_summary <- 
+  sleep_grad_df |>
+  group_by(us_region) |>
+  summarize(avg_sleep = mean(short_sleep_pct),
+            avg_grad = mean(grad_pct),
+            avg_score = mean(combined_score)) |>
+  mutate(region_label = paste0(us_region, ": score ", round(avg_score, 2), " (",
+                               round(avg_sleep, 1), "% short sleep, ",
+                               round(avg_grad, 1), "% grad rate)"))
+
+sleep_grad_df <-
+  sleep_grad_df |>
+  left_join(region_summary, by = "us_region")
+
+visual3_df <-
+  state_shape |>
+  left_join(sleep_grad_df, by = join_by(region == state_lowercase))
+
+national_avg <- mean(sleep_grad_df$short_sleep_pct)
+
+visual3 <-
+  ggplot(visual3_df, aes(x = long, y = lat)) +
+  geom_polygon(aes(group = group, fill = avg_score,
+                   text = paste0(statedesc,
+                                 "\nShort sleep: ", round(short_sleep_pct, 1), "%",
+                                 "\nGraduation rate: ", round(grad_pct, 1), "%")),
+               color = "white", linewidth = 0.2) +
+    scale_fill_gradient2(low = "#b2182b", mid = "#f7f7f7", high = "#2166ac",
+                       midpoint = 0,
+                       breaks = region_summary$avg_score,
+                       labels = region_summary$region_label,
+                       guide = "legend",
+                       name = "Combined sleep and graduation score") +
+  coord_quickmap() +
+  theme_void() +
+  labs(title = "Short Sleep and College Graduation Rates by U.S. Region",
+       subtitle = "Blue indicates combined lower short sleep and higher graduation rates while red represents worse.")
+
+visual3
+```
+
+#### Row {height="30%"}
+
+::: {.card title="Coding Notes"}
+- `map_data()` and `geom_polygon()` for the U.S. map: We referenced the lecture about plotting a physical map of the US. 
+- `case_when()` for assigning regions: We realized we couldn't just use if-statements, so we Googled how to change a variable based on a condition in R.
+- z-scores with `sd()` for the combined score: We looked up how to standardize values in R, came across standard deviation, and then looked up how to use standard deviation in R. 
+- `scale_fill_gradient2()`, `coord_quickmap()`, `theme_void()`: We looked at the lectures on how to use color scales for ggplot.
+:::
+
+### Column {width="60%"}
+
+```{r}
+#| title: Visualization
+#| echo: false
+#| ref.label: vis3-code
+```
+
+# Summary
+
+::: {.card title="Major Takeaways"}
+Our project revealed three takeaways about the relationship between short sleep and college graduation rates. First, our scatterplot showed a noticeable negative relationship between the percentage of adults getting less than seven hours of sleep and the average college graduation rate across states. As the percentage of adults experiencing short sleep increased, graduation rates decreased. Second, our bar graph showed that the five states with the lowest short-sleep percentages generally had higher graduation rates than the five states with the highest short-sleep percentages. For example, Vermont had a short-sleep percentage of 29.7% and a graduation rate in the 60% range, while states with short-sleep percentages above 40% generally had graduation rates in the mid-40% to mid-50% range. Third, our regional map used standardized sleep and graduation values to create a combined score. This allowed us to compare how regions performed across both measurements rather than looking at only one variable. In conclusion, our findings suggest that states with lower short-sleep percentages tend to have higher college graduation rates, although this relationship does not prove that sleep directly affects graduation.
+
+There are limitations that could affect our findings. The CDC sleep dataset measures sleep among adults in general, not specifically college students. While, the College Scorecard dataset measures graduation rates at colleges. This means we are comparing two different populations, so the sleep percentages may not accurately represent the sleep habits of college students. Our analysis also uses state averages, which can hide differences between individual people, colleges, and communities. Because of these limitations, our results may not fully determine the relationship between college students' sleep habits and their graduation outcomes. We can't determine whether our analysis overestimates or underestimates the relationship, but we recognize that using adult sleep data as a substitute for college student sleep data could affect our interpretation of the results.
+
+For future research, we would like to use a dataset that measures sleep specifically among college students. This would allow us to make a more direct comparison between student sleep habits and graduation outcomes. We would also like to include additional factors such as household income, college costs, student employment, and access to academic resources because these factors could also influence graduation rates. Another direction would be to compare individual colleges or majors instead of relying only on state averages. These improvements could help us better understand whether sleep patterns are related to college success and provide a more accurate answer to our original questions.
+:::
